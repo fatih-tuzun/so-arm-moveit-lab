@@ -1,0 +1,10 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: so100_moveit_config
+    relative_path: config/so_arm100.urdf
+  srdf:
+    relative_path: config/so_arm100.srdf
+  package_settings:
+    author_name: Fatih
+    author_email: mikarde123@gmail.com
+    generated_timestamp: 1796311807
