@@ -36,3 +36,13 @@
 2. İlk hipotezim ("sorun home hedefinde") yanlış çıktı, çünkü `<random valid>` hedefi de hatalıydı.
 3. Sorunun hangi aşamada olduğunu daralttım: önce Plan çalışmadı, onu düzeltince Execute çalışmadı.
 4. Bu süreçte yapay zekadan yardım aldım; düzeltmeleri kendim uyguladım.
+
+## Güvenlik ayarı: allow_nonzero_velocity_at_trajectory_end
+- **Ne yapar:** bu ayar açık olduğunda son noktasında hız olan komutlar da alınabilir. kapalı olduğunda son noktasında hız varsa reddedilir.
+- **Ben ne yaptım (ros2_controllers.yaml + allow_nonzero_velocity_at_trajectory_end: false):** son noktasında hareketin durmasını isteriz.
+- **Nasıl test ettim:**Rviz açıkken ros2 action send_goalile hedef gönderdim fakat son noktasında hızı 0.2 verdim ve bunu kabul etmedi. Hızı sıfır olan aynı komut kabul edildi ve kol 3 saniyede hedefe gitti. yani hedef sonundaki hareketi reddetti.
+- **Log'da gördüğüm:** 'Velocity of last trajectory point of joint shoulder_pan is not zero: 0.2'
+
+## Preemption (öncelik alma)
+- **Ne oldu:**random valid ile rota oluşturup başlattım ve o sırada terminalden nonzero velocity için kullandığım komutu 0.0 velocity olarak kullandım . Hemen random valid rotasını bırakıp gönderdiğim komuta döndü. 
+- **Neden önemli (gerçek robotta):** ani verilen rota ve hareketler robot kolun sarsılmasına yol açabilir ve taşıdığı eşyaya zarar verebilir.
