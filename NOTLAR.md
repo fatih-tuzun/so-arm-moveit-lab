@@ -46,3 +46,6 @@
 ## Preemption (öncelik alma)
 - **Ne oldu:**random valid ile rota oluşturup başlattım ve o sırada terminalden nonzero velocity için kullandığım komutu 0.0 velocity olarak kullandım . Hemen random valid rotasını bırakıp gönderdiğim komuta döndü. 
 - **Neden önemli (gerçek robotta):** ani verilen rota ve hareketler robot kolun sarsılmasına yol açabilir ve taşıdığı eşyaya zarar verebilir.
+
+## Lesson: fix the cause, not the warning
+- flake8 E305 asked for 2 blank lines; I indented the `if __name__` block instead, which silenced the warning but broke direct execution. Fixed by keeping it at top level with 2 blank lines.
