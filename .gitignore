@@ -6,3 +6,4 @@ __pycache__/
 src/SO-ARM100/
 *.log
 HANDOFF.md
+.vscode/
