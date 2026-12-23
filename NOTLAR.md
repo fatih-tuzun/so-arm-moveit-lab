@@ -49,3 +49,6 @@
 
 ## Lesson: fix the cause, not the warning
 - flake8 E305 asked for 2 blank lines; I indented the `if __name__` block instead, which silenced the warning but broke direct execution. Fixed by keeping it at top level with 2 blank lines.
+
+## Açık konular
+- moveit_py node exits with code -11 (segfault) after "Deleting MoveItCpp", even with robot.shutdown(). Happens after the motion finishes; motion is not affected. To investigate.

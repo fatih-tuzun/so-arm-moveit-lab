@@ -6,7 +6,7 @@ The goal is to build a real 6-joint robot arm (SO-101) and control it with ROS 2
 - [x] MoveIt 2 + ros2_control demo running with mock hardware
 - [x] Plan & Execute for `arm` and `gripper` groups
 - [x] Named states: home, ready, open, closed
-- [ ] Python control with moveit_py
+- [x] Python control with moveit_py
 - [ ] Real hardware (SO-101, STS3215 servos)
 
 ## Environment
