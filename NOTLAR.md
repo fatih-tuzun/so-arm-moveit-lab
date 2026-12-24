@@ -52,3 +52,6 @@
 
 ## Açık konular
 - moveit_py node exits with code -11 (segfault) after "Deleting MoveItCpp", even with robot.shutdown(). Happens after the motion finishes; motion is not affected. To investigate.
+
+## Fault injection test
+- Deactivated arm_controller with `ros2 control set_controller_state arm_controller inactive`. Planning succeeded, execution returned ABORTED, and the sequence stopped before moving the gripper.
