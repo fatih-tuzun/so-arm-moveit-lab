@@ -1,0 +1,5 @@
+# Parameters for the ready_home node (so_arm_commander)
+"/**":
+  ros__parameters:
+    server_timeout_sec: 5.0
+    sequence: ['arm:ready', 'gripper:open', 'gripper:closed', 'arm:home']

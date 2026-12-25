@@ -6,6 +6,22 @@ from moveit.planning import MoveItPy
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.logging import get_logger
+from rclpy.parameter import Parameter
+
+
+def is_valid_state(robot, group_name, state_name, logger):
+    """Return True if state_name is a named state of group_name."""
+    try:
+        group = robot.get_planning_component(group_name)
+    except RuntimeError as e:
+        logger.error(f'Failed to get planning component for {group_name}: {e}')
+        return False
+
+    if state_name not in group.named_target_states:
+        logger.error(f'State {state_name} not found in named states for {group_name}')
+        return False
+    logger.info(f'Named states for {group_name}: {group.named_target_states}')
+    return True
 
 
 def move_to_named_state(robot, group_name, state_name, logger):
@@ -14,11 +30,9 @@ def move_to_named_state(robot, group_name, state_name, logger):
 
     Return True on success, False otherwise.
     """
-    group = robot.get_planning_component(group_name)
-    if state_name not in group.named_target_states:
-        logger.error(f'State {state_name} not found in named states for {group_name}')
+    if not is_valid_state(robot, group_name, state_name, logger):
         return False
-    logger.info(f'Named states for {group_name}: {group.named_target_states}')
+    group = robot.get_planning_component(group_name)
     group.set_start_state_to_current_state()
     group.set_goal_state(configuration_name=state_name)
     plan_result = group.plan()
@@ -55,15 +69,20 @@ def wait_for_controller_servers(node, logger, timeout_sec):
     return True
 
 
-def run_sequence(robot, logger):
+def run_sequence(robot, logger, sequence):
     """Move through the named states in order; stop at the first failure."""
-    sequence = [
-        ('arm', 'ready'),
-        ('gripper', 'open'),
-        ('gripper', 'closed'),
-        ('arm', 'home'),
-    ]
-    for group_name, state_name in sequence:
+    steps_list = []
+    for item in sequence:
+        sequence_item = item.split(':')
+        if len(sequence_item) != 2:
+            logger.error(f'Invalid sequence item: {item}')
+            return
+        group_name, state_name = sequence_item
+        if not is_valid_state(robot, group_name, state_name, logger):
+            return
+        steps_list.append((group_name, state_name))
+        logger.info(f'Named states added for {group_name}: {state_name}')
+    for group_name, state_name in steps_list:
         if not move_to_named_state(robot, group_name, state_name, logger):
             logger.error(f'Failed to move {group_name} to {state_name}')
             break
@@ -82,8 +101,13 @@ def main(args=None):
         rclpy.shutdown()
         return
     node = rclpy.create_node('ready_home_server_check')
-    if wait_for_controller_servers(node, logger, timeout_sec=5.0):
-        run_sequence(robot, logger)
+    node.declare_parameter('server_timeout_sec', Parameter.Type.DOUBLE)
+    timeout_sec = node.get_parameter('server_timeout_sec').value
+    node.declare_parameter('sequence', Parameter.Type.STRING_ARRAY)
+    sequence = node.get_parameter('sequence').value
+
+    if wait_for_controller_servers(node, logger, timeout_sec=timeout_sec):
+        run_sequence(robot, logger, sequence)
     else:
         logger.error('One or more controller servers not available; aborting sequence')
     robot.shutdown()
