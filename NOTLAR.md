@@ -53,6 +53,13 @@
 ## Açık konular
 - moveit_py node exits with code -11 (segfault) after "Deleting MoveItCpp", even with robot.shutdown(). Happens after the motion finishes; motion is not affected. To investigate.
 - When MoveItPy fails to start, the process exits cleanly; the crash only happens while deleting a MoveItCpp instance, so it is in moveit_py's teardown, not in our code.
+- Launch dosyasındaki `name='ready_home'`, süreçteki bütün node'ları yeniden adlandırıyor (`-r __node:=ready_home`). Rclpy node'um da `ready_home` adını alıyor ve "Publisher already registered" uyarısı çıkıyor. Şimdilik zararsız, çözülecek.
 
 ## Fault injection test
 - Deactivated arm_controller with `ros2 control set_controller_state arm_controller inactive`. Planning succeeded, execution returned ABORTED, and the sequence stopped before moving the gripper.
+
+## Doğrulama ve güvenlik katmanları
+- **Önce doğrula, sonra hareket et:** Dizideki her adımı (biçim, grup, poz) hareket başlamadan kontrol ediyorum. Hatalı bir adım varsa kol hiç kıpırdamıyor. Yoksa gerçek bir robotta kol yarım kalmış bir durumda kalabilir ya da etrafa zarar verebilir.
+- **Savunma derinliği + DRY:** `is_valid_state` iki yerden çağrılıyor. `run_sequence` bütün diziyi baştan doğruluyor ("ya hep ya hiç"). `move_to_named_state` ise başka bir yerden çağrılırsa diye kendini ayrıca koruyor. Kontrol kodu tek fonksiyonda duruyor.
+- **Grep tuzağı:** Test C'de `grep` filtresinde "not found" kelimesi yoktu, bu yüzden hata mesajı görünmedi. Hatayı kodda sandım, halbuki grep'teymiş. Ne arayacağımı bilmiyorsam önce filtresiz bakmalıyım.
+

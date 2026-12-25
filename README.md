@@ -7,6 +7,7 @@ The goal is to build a real 6-joint robot arm (SO-101) and control it with ROS 2
 - [x] Plan & Execute for `arm` and `gripper` groups
 - [x] Named states: home, ready, open, closed
 - [x] Python control with moveit_py
+- [x] Named-state sequence loaded from YAML, validated before moving, tested with fault injection
 - [ ] Real hardware (SO-101, STS3215 servos)
 
 ## Environment
