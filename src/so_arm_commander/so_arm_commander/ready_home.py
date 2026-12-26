@@ -101,18 +101,20 @@ def main(args=None):
         rclpy.shutdown()
         return
     node = rclpy.create_node('ready_home_server_check')
-    node.declare_parameter('server_timeout_sec', Parameter.Type.DOUBLE)
-    timeout_sec = node.get_parameter('server_timeout_sec').value
-    node.declare_parameter('sequence', Parameter.Type.STRING_ARRAY)
-    sequence = node.get_parameter('sequence').value
-
-    if wait_for_controller_servers(node, logger, timeout_sec=timeout_sec):
-        run_sequence(robot, logger, sequence)
-    else:
-        logger.error('One or more controller servers not available; aborting sequence')
-    robot.shutdown()
-    node.destroy_node()
-    rclpy.shutdown()
+    try:
+        node.declare_parameter('server_timeout_sec', Parameter.Type.DOUBLE)
+        timeout_sec = node.get_parameter('server_timeout_sec').value
+        node.declare_parameter('sequence', Parameter.Type.STRING_ARRAY)
+        sequence = node.get_parameter('sequence').value
+        if wait_for_controller_servers(node, logger, timeout_sec=timeout_sec):
+            run_sequence(robot, logger, sequence)
+        else:
+            logger.error('One or more controller servers not available; aborting sequence')
+    finally:
+        logger.info('shutting down')
+        robot.shutdown()
+        node.destroy_node()
+        rclpy.shutdown()
 
 
 if __name__ == '__main__':

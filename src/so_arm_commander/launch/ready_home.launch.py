@@ -22,7 +22,6 @@ def generate_launch_description():
     ready_home_node = Node(
         package='so_arm_commander',
         executable='ready_home',
-        name='ready_home',
         output='screen',
         parameters=[moveit_config.to_dict(), ready_home_yaml],
     )
