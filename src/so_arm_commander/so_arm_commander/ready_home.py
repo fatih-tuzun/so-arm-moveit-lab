@@ -2,11 +2,14 @@
 
 
 from control_msgs.action import FollowJointTrajectory, GripperCommand
+from geometry_msgs.msg import Pose
 from moveit.planning import MoveItPy
+from moveit_msgs.msg import CollisionObject
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.logging import get_logger
 from rclpy.parameter import Parameter
+from shape_msgs.msg import SolidPrimitive
 
 
 def is_valid_state(robot, group_name, state_name, logger):
@@ -21,6 +24,42 @@ def is_valid_state(robot, group_name, state_name, logger):
         logger.error(f'State {state_name} not found in named states for {group_name}')
         return False
     logger.info(f'Named states for {group_name}: {group.named_target_states}')
+    return True
+
+
+def add_obstacle(robot, logger, position, size):
+    """
+    Add a box collision object to the MoveItPy planning scene.
+
+    Return True on success, False otherwise.
+    """
+    if len(position) != 3 or len(size) != 3:
+        logger.error(f'Invalid position or size for obstacle: position={position}, size={size}')
+        return False
+    if any(x <= 0 for x in size):
+        logger.error(f'Invalid size for obstacle (must be positive): {size}')
+        return False
+    # 1. Create the box shape (SolidPrimitive)
+    box = SolidPrimitive()
+    box.type = SolidPrimitive.BOX
+    box.dimensions = size
+    # 2. Create its pose (Pose) from position
+    box_pose = Pose()
+    box_pose.position.x = position[0]
+    box_pose.position.y = position[1]
+    box_pose.position.z = position[2]
+    box_pose.orientation.w = 1.0
+    collision_object = CollisionObject()
+    collision_object.id = 'obstacle_box'
+    collision_object.primitives.append(box)
+    collision_object.primitive_poses.append(box_pose)
+    collision_object.operation = CollisionObject.ADD
+    psm = robot.get_planning_scene_monitor()
+    with psm.read_write() as scene:
+        collision_object.header.frame_id = scene.planning_frame
+        scene.apply_collision_object(collision_object)
+        scene.current_state.update()
+    logger.info(f'Added obstacle box at position {position} with size {size}')
     return True
 
 
@@ -106,8 +145,16 @@ def main(args=None):
         timeout_sec = node.get_parameter('server_timeout_sec').value
         node.declare_parameter('sequence', Parameter.Type.STRING_ARRAY)
         sequence = node.get_parameter('sequence').value
+        node.declare_parameter('obstacle_position', Parameter.Type.DOUBLE_ARRAY)
+        obstacle_position = node.get_parameter('obstacle_position').value
+        node.declare_parameter('obstacle_size', Parameter.Type.DOUBLE_ARRAY)
+        obstacle_size = node.get_parameter('obstacle_size').value
+        logger.info(f'Obstacle position: {obstacle_position}, size: {obstacle_size}')
         if wait_for_controller_servers(node, logger, timeout_sec=timeout_sec):
-            run_sequence(robot, logger, sequence)
+            if add_obstacle(robot, logger, obstacle_position, obstacle_size):
+                run_sequence(robot, logger, sequence)
+            else:
+                logger.error('Failed to add obstacle; aborting sequence')
         else:
             logger.error('One or more controller servers not available; aborting sequence')
     finally:
