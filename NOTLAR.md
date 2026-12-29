@@ -63,3 +63,52 @@
 - **Savunma derinliği + DRY:** `is_valid_state` iki yerden çağrılıyor. `run_sequence` bütün diziyi baştan doğruluyor ("ya hep ya hiç"). `move_to_named_state` ise başka bir yerden çağrılırsa diye kendini ayrıca koruyor. Kontrol kodu tek fonksiyonda duruyor.
 - **Grep tuzağı:** Test C'de `grep` filtresinde "not found" kelimesi yoktu, bu yüzden hata mesajı görünmedi. Hatayı kodda sandım, halbuki grep'teymiş. Ne arayacağımı bilmiyorsam önce filtresiz bakmalıyım.
 
+
+## Araç kutusu
+
+### ros2 interface
+- `ros2 interface list`: ros2 de kullanılan iletişim tiplerinin isimlerini sıralar buradan kullanılacak iletişim tipi ismi kopyalanır ve interface show ile ayrıntılara bakılır. 
+- `ros2 interface show <paket/msg/Ad>`: ros2 de kullandığımız interface'i bize tanımlamalarını ve hangi tip olacağını belirtir.
+- `ros2 interface proto <paket/msg/Ad>`: ros2 de kullandığımız interface'in boş bir formunu  gösterir. bize de kodda nasıl yazacağımızı gösterir. Fakat burada sabit değerler gösterilmez.
+
+- `tip ad` → yazacağımız verinin hangi tipte yazılması gerektiğini bize söyler(örn: float64). 
+  
+- girinti → Sağa kaymış satır, üstündeki satırın İÇİNDEDİR (klasör içindekidosya gibi). Kodda her içeri girişi nokta ile yazarım:
+  Point position
+      float64 x        →  pose.position.x
+- `[]` → liste istediğini belirtir eğer proto ile bulundu ise o an boş olduğunu bildirir.
+- `AD=değer` → AD sabit değeri ifade eder . 
+
+### Terminalde arama
+- `<komut> | grep <kelime>`: `|` soldaki komutun çıktısını ekrana yazmak yerine
+  sağdaki komuta verir. `grep` de bu çıktıdan sadece içinde o kelime geçen
+  satırları gösterir. Her komutla çalışır (ros2 interface list, ros2 node list,
+  ros2 topic list...).
+- `grep -i`: Büyük-küçük harf farkını yok sayar. grep bir şey bulamazsa hata
+  vermez, sessiz kalır. O zaman önce -i ile denemek gerekir.
+
+### with ile kilitleme
+- `with psm.read_write() as scene:` → Sahneyi kilitler, bloğun içinde
+  değiştiririm, blok bitince kilit kendiliğinden açılır (hata olsa bile).
+  try/finally'nin kısa hali. Soyunma kabini gibi.
+- Kilitlemezsem: İki taraf aynı anda yazar, veri bozulabilir.
+- Kilitleyip açmayı garanti etmezsem: Hata olunca kilit kapalı kalır, program donar.
+- `read_only()`: Sadece bakacaksam. `read_write()`: Değiştireceksem.
+## Collision object (kodla)
+
+### Log'u alttan yukarı okumak
+En alttaki satır SONUÇ, yukarı çıktıkça NEDEN. Her satırda "neden?" diye sor:
+Failed to move → Planning failed → GOAL_STATE_INVALID → Found a contact
+between 'obstacle_box' and 'wrist'. Cevap en üstteki satırda: bilek kutunun içinde.
+GOAL = hedef pozun kendisi çarpışmada, yol değil. OMPL yol aramaya hiç başlamadı.
+
+### grep virgül tuzağı
+grep kullanımını yanlış kullanmamak için  <komut> | grep -i -E "<aranılacak kelime>|<aranılacak kelime>"
+iki aranılacak kelime arasına virgül kullanılmaz virgülü de karakter olarak algılar. Virgül yerine dikey çizgi `|` kullanılmalıdır.
+ 
+### RViz bizim kutuyu neden gördü?
+Geçen derste RViz kutuyu bir kez yayınladı, ama bizim node o an henüz çalışmıyordu, bu yüzden mesajı kaçırdı. Dün yayınlayan bizim node'du, ve RViz zaten açık olduğu için yayını duydu. Log'daki [ready_home-1] ... Publishing maintained planning scene satırı bunu gösteriyor.
+### RViz ve Kod kutu ekleme karşılaştırması.
+- `ÖNCEKİ DERS`Kutuyu RViz'den ekledik.Publish eden Rviz'di.Kutuyu görmesi gereken bizim node'umuzdu.Fakat bizim node'umuz o an için kapalı olduğu için göremedi ve kutuyu sahnesine ekleyemedi.
+- `BU DERS`Kutuyu kendi node'muz ile ekledik.Publish eden kendi node'muzdu.Kutuyu görmesi gereken bizim RViz'di.RViz o an  açık olduğu için gördü ve kutuyu sahneye ekledi.
+
