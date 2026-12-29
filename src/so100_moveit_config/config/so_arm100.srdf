@@ -34,6 +34,20 @@
         <joint name="wrist_flex" value="0.524"/>
         <joint name="wrist_roll" value="-1.798"/>
     </group_state>
+    <group_state name="left" group="arm">
+        <joint name="elbow_flex" value="-1.274"/>
+        <joint name="shoulder_lift" value="0.733"/>
+        <joint name="shoulder_pan" value="1.4"/>
+        <joint name="wrist_flex" value="0.524"/>
+        <joint name="wrist_roll" value="-1.798"/>
+    </group_state>
+    <group_state name="right" group="arm">
+        <joint name="elbow_flex" value="-1.274"/>
+        <joint name="shoulder_lift" value="0.733"/>
+        <joint name="shoulder_pan" value="-1.4"/>
+        <joint name="wrist_flex" value="0.524"/>
+        <joint name="wrist_roll" value="-1.798"/>
+    </group_state>
     <group_state name="open" group="gripper">
         <joint name="gripper" value="1.396"/>
     </group_state>

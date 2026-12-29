@@ -2,6 +2,6 @@
 "/**":
   ros__parameters:
     server_timeout_sec: 5.0
-    sequence: ['arm:ready', 'gripper:open', 'gripper:closed', 'arm:home']
-    obstacle_position: [-0.04, -0.24, 0.26]
+    sequence: ['arm:left', 'gripper:open', 'gripper:closed', 'arm:right']
+    obstacle_position: [-0.04, -0.24, 0.31]
     obstacle_size: [0.2, 0.2, 0.2]
