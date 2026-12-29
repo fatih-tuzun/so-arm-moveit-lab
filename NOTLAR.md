@@ -105,10 +105,27 @@ GOAL = hedef pozun kendisi çarpışmada, yol değil. OMPL yol aramaya hiç baş
 ### grep virgül tuzağı
 grep kullanımını yanlış kullanmamak için  <komut> | grep -i -E "<aranılacak kelime>|<aranılacak kelime>"
 iki aranılacak kelime arasına virgül kullanılmaz virgülü de karakter olarak algılar. Virgül yerine dikey çizgi `|` kullanılmalıdır.
- 
+### grep (ek)
+- grep kelimenin parçasını da bulur: grep sadece o kelimeyi aramaz. İçinde o kelime geçen bütün kelimelere bakar. " <komut>| grep  asa" yazdığımızda  "masa" da buraya girer. 
+- "İkili dosya eşleşiyor": grep veriyi yazdırmadı. Görünmez \0 karakterlerini görünce dosyayı metin değil ikili sandı, ve bu yüzden eşleşmeyi buldu ama satırı yazdırmadı
+
 ### RViz bizim kutuyu neden gördü?
 Geçen derste RViz kutuyu bir kez yayınladı, ama bizim node o an henüz çalışmıyordu, bu yüzden mesajı kaçırdı. Dün yayınlayan bizim node'du, ve RViz zaten açık olduğu için yayını duydu. Log'daki [ready_home-1] ... Publishing maintained planning scene satırı bunu gösteriyor.
 ### RViz ve Kod kutu ekleme karşılaştırması.
 - `ÖNCEKİ DERS`Kutuyu RViz'den ekledik.Publish eden Rviz'di.Kutuyu görmesi gereken bizim node'umuzdu.Fakat bizim node'umuz o an için kapalı olduğu için göremedi ve kutuyu sahnesine ekleyemedi.
 - `BU DERS`Kutuyu kendi node'muz ile ekledik.Publish eden kendi node'muzdu.Kutuyu görmesi gereken bizim RViz'di.RViz o an  açık olduğu için gördü ve kutuyu sahneye ekledi.
+### Ortam değişkenleri ve süreçler
+- `locale`: Bilgisayarın hangi temel ayarlarda çalıştırıldığını gösterir.
+- `export X=değer`: bu terminal ve onun başlattığı programlar için x'e değer atar.
+- `bash -c '...'`: Tırnak içindeki yazılan komutu yeni bir çocuk programda çalıştırır.
+- `printenv X`: X değişkeninin değerini yazdırır.
+- `pgrep -f <ad>`: process grep demektir. Çalışan programlar arasında arama yapar. Ve o programın ID'sini bize verir.
+- `/proc/<PID>/environ`: Bu dosya PID'i verilen programın ortam değişkenlerini tutar.
+- `tr '\0' '\n'`: Yukarıdaki komut görünmez bir karakterlerle ayrılmış şekilde yan yana yazılıdır. Bu komut o görünmez karakterleri satır sonuna çevirir ve daha okunabilir yapıya döner.
+
+## Locale deneyi
+Soru: Terminal tr_TR iken launch içindeki LC_NUMERIC=C kazanır mı?
+Kural: lokal terminalde yazılan ayar launch içinde değiştirilebilir. Ama sadece launch içinde ve launch'un başlattığı programlarda çalışır.
+Kanıt: cat /proc/<PID>/environ | tr '\0' '\n' | grep LC_NUMERIC ile move_group'a baktım: LC_NUMERIC=C. Aynı terminalde locale: tr_TR.UTF-8.
+Sonuç: Evet, launch kazanır. Ama sadece kendi başlattığı programlar için. Terminal Türkçe kalır.
 
