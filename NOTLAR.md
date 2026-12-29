@@ -54,6 +54,7 @@
 - moveit_py node exits with code -11 (segfault) after "Deleting MoveItCpp", even with robot.shutdown(). Happens after the motion finishes; motion is not affected. To investigate.
 - When MoveItPy fails to start, the process exits cleanly; the crash only happens while deleting a MoveItCpp instance, so it is in moveit_py's teardown, not in our code.
 - Launch dosyasındaki `name='ready_home'`, süreçteki bütün node'ları yeniden adlandırıyor (`-r __node:=ready_home`). Rclpy node'um da `ready_home` adını alıyor ve "Publisher already registered" uyarısı çıkıyor. Şimdilik zararsız, çözülecek.
+- RViz, Planning Group değiştirirken bir kez -11 ile çöktü (29 Aralık). Tekrar ederse incele.
 
 ## Fault injection test
 - Deactivated arm_controller with `ros2 control set_controller_state arm_controller inactive`. Planning succeeded, execution returned ABORTED, and the sequence stopped before moving the gripper.

@@ -51,4 +51,6 @@
     <disable_collisions link1="lower_arm" link2="upper_arm" reason="Adjacent"/>
     <disable_collisions link1="lower_arm" link2="wrist" reason="Adjacent"/>
     <disable_collisions link1="shoulder" link2="upper_arm" reason="Adjacent"/>
+    <disable_collisions link1="gripper" link2="jaw" reason="Adjacent"/>
+    <disable_collisions link1="wrist" link2="gripper" reason="Adjacent"/>
 </robot>
