@@ -56,6 +56,7 @@
 - `ÇÖZÜLDÜ`: Launch dosyasındaki `name='ready_home'`, süreçteki bütün node'ları yeniden adlandırıyor (`-r __node:=ready_home`). Rclpy node'um da `ready_home` adını alıyor ve "Publisher already registered" uyarısı çıkıyor. Şimdilik zararsız, çözülecek.
 - RViz, Planning Group değiştirirken bir kez -11 ile çöktü (29 Aralık). Tekrar ederse incele.
 - `base` – `upper_arm` çarpışma kontrolü SRDF'te kapalı (Default). Üst kol tabana çarparsa planlayıcı görmez. Gerçek robottan önce kontrol et.
+- OMPL yolları sık sık ValidateSolution'da reddediliyor. Şimdilik `max_attempts` ile yeniden deniyoruz. Asıl çözüm: OMPL'in yolu daha sık noktalarla kontrol etmesi.
 
 ## Fault injection test
 - Deactivated arm_controller with `ros2 control set_controller_state arm_controller inactive`. Planning succeeded, execution returned ABORTED, and the sequence stopped before moving the gripper.

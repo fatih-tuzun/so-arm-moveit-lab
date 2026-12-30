@@ -63,7 +63,34 @@ def add_obstacle(robot, logger, position, size):
     return True
 
 
-def move_to_named_state(robot, group_name, state_name, logger):
+def plan_with_retry(group, group_name, state_name, logger, max_attempts):
+    """
+    Plan up to max_attempts times; the planner is random, so a retry can succeed.
+
+    Return the plan result, or None if every attempt fails.
+    """
+    # for each attempt from 1 to max_attempts:
+    for attempt in range(1, max_attempts + 1):
+        #     plan
+        group.set_start_state_to_current_state()
+        group.set_goal_state(configuration_name=state_name)
+        plan_result = group.plan()
+        if plan_result:
+            #     if it worked: log which attempt succeeded, return the plan result
+            logger.info(f'Planning succeeded for {group_name} '
+                        f'to {state_name} on attempt {attempt}')
+            return plan_result
+        else:
+            #     otherwise: log a warning with the attempt number
+            logger.warning(f'Planning failed for {group_name} '
+                           f'to {state_name} on attempt {attempt}')
+    # after the loop: log an error, return None
+    logger.error(f'Exceeded maximum attempts ({max_attempts}) '
+                 f'for planning {group_name} to {state_name}')
+    return None
+
+
+def move_to_named_state(robot, group_name, state_name, logger, max_attempts):
     """
     Plan and execute a motion of group_name to the SRDF state state_name.
 
@@ -72,13 +99,10 @@ def move_to_named_state(robot, group_name, state_name, logger):
     if not is_valid_state(robot, group_name, state_name, logger):
         return False
     group = robot.get_planning_component(group_name)
-    group.set_start_state_to_current_state()
-    group.set_goal_state(configuration_name=state_name)
-    plan_result = group.plan()
-    if not plan_result:
+    plan_result = plan_with_retry(group, group_name, state_name, logger, max_attempts=max_attempts)
+    if plan_result is None:
         logger.error(f'Planning failed for {group_name} to {state_name}')
         return False
-    logger.info(f'Planning succeeded for {group_name} to {state_name}')
     result = robot.execute(plan_result.trajectory, controllers=[])
     if not result:
         logger.error(f'Execution failed for {group_name} to {state_name}, result: {result.status}')
@@ -108,7 +132,7 @@ def wait_for_controller_servers(node, logger, timeout_sec):
     return True
 
 
-def run_sequence(robot, logger, sequence):
+def run_sequence(robot, logger, sequence, max_attempts):
     """Move through the named states in order; stop at the first failure."""
     steps_list = []
     for item in sequence:
@@ -122,7 +146,7 @@ def run_sequence(robot, logger, sequence):
         steps_list.append((group_name, state_name))
         logger.info(f'Named states added for {group_name}: {state_name}')
     for group_name, state_name in steps_list:
-        if not move_to_named_state(robot, group_name, state_name, logger):
+        if not move_to_named_state(robot, group_name, state_name, logger, max_attempts):
             logger.error(f'Failed to move {group_name} to {state_name}')
             break
     else:
@@ -149,10 +173,12 @@ def main(args=None):
         obstacle_position = node.get_parameter('obstacle_position').value
         node.declare_parameter('obstacle_size', Parameter.Type.DOUBLE_ARRAY)
         obstacle_size = node.get_parameter('obstacle_size').value
+        node.declare_parameter('max_attempts', Parameter.Type.INTEGER)
+        max_attempts = node.get_parameter('max_attempts').value
         logger.info(f'Obstacle position: {obstacle_position}, size: {obstacle_size}')
         if wait_for_controller_servers(node, logger, timeout_sec=timeout_sec):
             if add_obstacle(robot, logger, obstacle_position, obstacle_size):
-                run_sequence(robot, logger, sequence)
+                run_sequence(robot, logger, sequence, max_attempts)
             else:
                 logger.error('Failed to add obstacle; aborting sequence')
         else:
