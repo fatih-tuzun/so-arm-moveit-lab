@@ -32,7 +32,7 @@
 ```
 
 ## Öğrendiğim yöntem
-1. Log'da önce ERROR seviyesindeki satırlara baktım.
+1. Log'da önce ERROR seviyesindeki satırlara baktım.(ama sebep INFO satırında da olabilir.bu yüzden info satırlarına da bakmak gerekir.)
 2. İlk hipotezim ("sorun home hedefinde") yanlış çıktı, çünkü `<random valid>` hedefi de hatalıydı.
 3. Sorunun hangi aşamada olduğunu daralttım: önce Plan çalışmadı, onu düzeltince Execute çalışmadı.
 4. Bu süreçte yapay zekadan yardım aldım; düzeltmeleri kendim uyguladım.
@@ -53,8 +53,9 @@
 ## Açık konular
 - moveit_py node exits with code -11 (segfault) after "Deleting MoveItCpp", even with robot.shutdown(). Happens after the motion finishes; motion is not affected. To investigate.
 - When MoveItPy fails to start, the process exits cleanly; the crash only happens while deleting a MoveItCpp instance, so it is in moveit_py's teardown, not in our code.
-- Launch dosyasındaki `name='ready_home'`, süreçteki bütün node'ları yeniden adlandırıyor (`-r __node:=ready_home`). Rclpy node'um da `ready_home` adını alıyor ve "Publisher already registered" uyarısı çıkıyor. Şimdilik zararsız, çözülecek.
+- `ÇÖZÜLDÜ`: Launch dosyasındaki `name='ready_home'`, süreçteki bütün node'ları yeniden adlandırıyor (`-r __node:=ready_home`). Rclpy node'um da `ready_home` adını alıyor ve "Publisher already registered" uyarısı çıkıyor. Şimdilik zararsız, çözülecek.
 - RViz, Planning Group değiştirirken bir kez -11 ile çöktü (29 Aralık). Tekrar ederse incele.
+- `base` – `upper_arm` çarpışma kontrolü SRDF'te kapalı (Default). Üst kol tabana çarparsa planlayıcı görmez. Gerçek robottan önce kontrol et.
 
 ## Fault injection test
 - Deactivated arm_controller with `ros2 control set_controller_state arm_controller inactive`. Planning succeeded, execution returned ABORTED, and the sequence stopped before moving the gripper.
@@ -130,3 +131,20 @@ Kural: lokal terminalde yazılan ayar launch içinde değiştirilebilir. Ama sad
 Kanıt: cat /proc/<PID>/environ | tr '\0' '\n' | grep LC_NUMERIC ile move_group'a baktım: LC_NUMERIC=C. Aynı terminalde locale: tr_TR.UTF-8.
 Sonuç: Evet, launch kazanır. Ama sadece kendi başlattığı programlar için. Terminal Türkçe kalır.
 
+## Çarpışma: başlangıç mı, hedef mi, yol mu?
+- CheckStartStateCollision failed: Kol şu an engele değiyor.
+- GOAL_STATE_INVALID: Kol hedefte engele değiyor.
+- ValidateSolution ... Invalid states: Kol YOLDA bir noktada engele değiyor.
+  OMPL'in yolunu daha sık noktalarla tekrar kontrol eder, bulursa yolu reddeder.
+
+## Kontrol deneyi
+(Kutu uzakta 6,7 sn, ortada 9,5 sn. Neden iki deney gerekti?)
+Kutuyu uzaklaştırıp engele takılmadan ne kadar sürede olduğunu bulduk ve kutuyu tam yol üstüne koyup engelden kaçtığındaki süre arttıysa demek ki engele göre yeni bir yol çiziyor. Biraz daha uzun sürüyor.
+
+## Forward Kinematics (FK)
+- FK ne sorusuna cevap verir: Açıları belli olan kollardan elin konumuna nasıl ulaşırım?
+- İki kural: açılar toplanır, konumlar uç uca eklenir.
+- cos / sin neyi verir: uzunlukla çarpınca x'e ve y'ye düşen payı verir
+- Doğrulama: ready ve home, kendi kodum = tf2_echo
+- Düştüğüm tuzak: Eklem 0 iken kolun düz olduğunu sandım. Bu robotta 0
+  duruşunda parçalar katlı, her parçanın bir başlangıç yönü var.
