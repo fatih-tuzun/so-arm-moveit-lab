@@ -156,4 +156,13 @@ Kutuyu uzaklaştırıp engele takılmadan ne kadar sürede olduğunu bulduk ve k
 - Ölçüm (20 hareket, el kutunun altındaki 0 duruşundan): 8 ret → 1 ret
 - `home`'dan aynı ölçüm: 0 ret. Mesafe değil, hareketin zor olması (başlangıç pozisyonundan istenilen pozisyona) önemliymiş.
 - Çok küçültmemenin sebebi: Çok fazla adım olur, iş uzar.
-- Tuzak: so_arm_commander'ın YAML'ı install'a kopyalanıyor, değişince build şart. Yoksa eski değer okunur.
+- Tuzak: so_arm_commander'ın YAML'ı install'a kopyalanıyor, değişince build şart. Yoksa eski değer okunur. --symlink-install ile build almazsam YAML kopyalanır, değişiklik build'siz görünmez.
+
+### grep -i ve Türkçe i
+- tr_TR'de grep -i invalid, "Invalid" satırını bulmaz, çünkü grep ile birlikte -i kullansak bile "i" ile "İ" ve "ı" ile "I" eşleşiyor ve "I" bulunamıyor.
+- Çözüm: LC_ALL=C grep -i ...(grep komutunu ingilizce olarak başlatacağız )
+
+## remove_obstacle
+- Test: kutu varken ready 5 kez RED, kutu kalkınca BAŞARILI.
+- Hata: Yanlış id'de "Removed" yazıyordu ama silinmemişti. Çözüm: knows_frame_transform(object_id) komutu ile sahnede cisim olup olmadığını kontrol ettik. Cisim varsa sildik, yoksa hata mesajı yazdık.
+- OBSTACLE_ID sabitinin sebebi: Ad tek yerde dursun, yanlış yazılırsa sessizce geçmesin, hemen hata versin.

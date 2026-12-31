@@ -7,3 +7,5 @@ src/SO-ARM100/
 *.log
 HANDOFF.md
 .vscode/
+demo_logs/
+demo_logs/

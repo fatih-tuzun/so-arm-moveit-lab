@@ -10,6 +10,7 @@ from rclpy.action import ActionClient
 from rclpy.logging import get_logger
 from rclpy.parameter import Parameter
 from shape_msgs.msg import SolidPrimitive
+OBSTACLE_ID = 'obstacle_box'
 
 
 def is_valid_state(robot, group_name, state_name, logger):
@@ -50,7 +51,7 @@ def add_obstacle(robot, logger, position, size):
     box_pose.position.z = position[2]
     box_pose.orientation.w = 1.0
     collision_object = CollisionObject()
-    collision_object.id = 'obstacle_box'
+    collision_object.id = OBSTACLE_ID
     collision_object.primitives.append(box)
     collision_object.primitive_poses.append(box_pose)
     collision_object.operation = CollisionObject.ADD
@@ -60,6 +61,29 @@ def add_obstacle(robot, logger, position, size):
         scene.apply_collision_object(collision_object)
         scene.current_state.update()
     logger.info(f'Added obstacle box at position {position} with size {size}')
+    return True
+
+
+def remove_obstacle(robot, logger, object_id):
+    """
+    Remove a collision object from the MoveItPy planning scene.
+
+    Return True on success, False otherwise.
+    """
+    if not object_id:
+        logger.error('Object ID must not be empty for removal')
+        return False
+    collision_object = CollisionObject()
+    collision_object.id = object_id
+    collision_object.operation = CollisionObject.REMOVE
+    psm = robot.get_planning_scene_monitor()
+    with psm.read_write() as scene:
+        if not scene.knows_frame_transform(object_id):
+            logger.error(f'Cannot remove object with ID {object_id}: not found in the scene.')
+            return False
+        scene.apply_collision_object(collision_object)
+        scene.current_state.update()
+    logger.info(f'Removed collision object with ID: {object_id}')
     return True
 
 
@@ -174,6 +198,10 @@ def main(args=None):
         if wait_for_controller_servers(node, logger, timeout_sec=timeout_sec):
             if add_obstacle(robot, logger, obstacle_position, obstacle_size):
                 run_sequence(robot, logger, sequence, max_attempts)
+                if remove_obstacle(robot, logger, OBSTACLE_ID):
+                    run_sequence(robot, logger, sequence, max_attempts)
+                else:
+                    logger.error('Failed to remove obstacle; aborting sequence')
             else:
                 logger.error('Failed to add obstacle; aborting sequence')
         else:
