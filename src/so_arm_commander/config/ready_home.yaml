@@ -6,3 +6,7 @@
     obstacle_position: [-0.04, -0.24, 0.31]
     obstacle_size: [0.2, 0.2, 0.2]
     max_attempts: 5
+    # Collision check step along the path; smaller = safer but slower (default 0.01)
+    ompl:
+      arm:
+        longest_valid_segment_fraction: 0.002

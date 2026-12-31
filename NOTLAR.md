@@ -56,7 +56,7 @@
 - `ÇÖZÜLDÜ`: Launch dosyasındaki `name='ready_home'`, süreçteki bütün node'ları yeniden adlandırıyor (`-r __node:=ready_home`). Rclpy node'um da `ready_home` adını alıyor ve "Publisher already registered" uyarısı çıkıyor. Şimdilik zararsız, çözülecek.
 - RViz, Planning Group değiştirirken bir kez -11 ile çöktü (29 Aralık). Tekrar ederse incele.
 - `base` – `upper_arm` çarpışma kontrolü SRDF'te kapalı (Default). Üst kol tabana çarparsa planlayıcı görmez. Gerçek robottan önce kontrol et.
-- OMPL yolları sık sık ValidateSolution'da reddediliyor. Şimdilik `max_attempts` ile yeniden deniyoruz. Asıl çözüm: OMPL'in yolu daha sık noktalarla kontrol etmesi.
+- `ÇÖZÜLDÜ`: OMPL yolları sık sık ValidateSolution'da reddediliyor. Şimdilik `max_attempts` ile yeniden deniyoruz. Asıl çözüm: OMPL'in yolu daha sık noktalarla kontrol etmesi.
 
 ## Fault injection test
 - Deactivated arm_controller with `ros2 control set_controller_state arm_controller inactive`. Planning succeeded, execution returned ABORTED, and the sequence stopped before moving the gripper.
@@ -149,3 +149,11 @@ Kutuyu uzaklaştırıp engele takılmadan ne kadar sürede olduğunu bulduk ve k
 - Doğrulama: ready ve home, kendi kodum = tf2_echo
 - Düştüğüm tuzak: Eklem 0 iken kolun düz olduğunu sandım. Bu robotta 0
   duruşunda parçalar katlı, her parçanın bir başlangıç yönü var.
+
+## OMPL yol kontrolü sıklığı
+- Sorun: OMPL yolu seyrek kontrol ediyor, ValidateSolution reddediyordu.
+- Ayar: `longest_valid_segment_fraction` 0.01 → 0.002 (ready_home.yaml)
+- Ölçüm (20 hareket, el kutunun altındaki 0 duruşundan): 8 ret → 1 ret
+- `home`'dan aynı ölçüm: 0 ret. Mesafe değil, hareketin zor olması (başlangıç pozisyonundan istenilen pozisyona) önemliymiş.
+- Çok küçültmemenin sebebi: Çok fazla adım olur, iş uzar.
+- Tuzak: so_arm_commander'ın YAML'ı install'a kopyalanıyor, değişince build şart. Yoksa eski değer okunur.

@@ -69,22 +69,17 @@ def plan_with_retry(group, group_name, state_name, logger, max_attempts):
 
     Return the plan result, or None if every attempt fails.
     """
-    # for each attempt from 1 to max_attempts:
     for attempt in range(1, max_attempts + 1):
-        #     plan
         group.set_start_state_to_current_state()
         group.set_goal_state(configuration_name=state_name)
         plan_result = group.plan()
         if plan_result:
-            #     if it worked: log which attempt succeeded, return the plan result
             logger.info(f'Planning succeeded for {group_name} '
                         f'to {state_name} on attempt {attempt}')
             return plan_result
         else:
-            #     otherwise: log a warning with the attempt number
             logger.warning(f'Planning failed for {group_name} '
                            f'to {state_name} on attempt {attempt}')
-    # after the loop: log an error, return None
     logger.error(f'Exceeded maximum attempts ({max_attempts}) '
                  f'for planning {group_name} to {state_name}')
     return None
